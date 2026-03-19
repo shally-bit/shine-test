@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Candidate Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      color: #1a1a2e;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 620px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #1a1a2e;
+      background: #fff;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #6366f1;
+    }
+
+    button.add-btn {
+      padding: 9px 20px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    button.add-btn:hover { background: #4f46e5; }
+
+    .error {
+      color: #ef4444;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+      border-bottom: 2px solid #f3f4f6;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f3f4f6;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f9fafb; }
+
+    tbody td {
+      padding: 12px 14px;
+      vertical-align: middle;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .stage-phone    { background: #ede9fe; color: #6d28d9; }
+    .stage-technical { background: #dbeafe; color: #1d4ed8; }
+    .stage-onsite   { background: #fef3c7; color: #b45309; }
+    .stage-offer    { background: #d1fae5; color: #065f46; }
+
+    button.remove-btn {
+      background: none;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      color: #6b7280;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    button.remove-btn:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 32px 0;
+      color: #9ca3af;
+      font-size: 0.92rem;
+    }
+
+    .count {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Interview Candidate Tracker</h1>
+
+    <div class="card">
+      <div class="form-grid">
+        <div>
+          <label for="name">Candidate Name</label>
+          <input type="text" id="name" placeholder="Jane Smith" />
+        </div>
+        <div>
+          <label for="role">Role</label>
+          <input type="text" id="role" placeholder="Software Engineer" />
+        </div>
+        <div>
+          <label for="stage">Interview Stage</label>
+          <select id="stage">
+            <option value="Phone Screen">Phone Screen</option>
+            <option value="Technical">Technical</option>
+            <option value="Onsite">Onsite</option>
+            <option value="Offer">Offer</option>
+          </select>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="add-btn" onclick="addCandidate()">Add</button>
+        </div>
+      </div>
+      <div class="error" id="error"></div>
+    </div>
+
+    <div class="card">
+      <div class="count" id="count"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Stage</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="empty">No candidates yet. Add one above.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const candidates = [];
+
+    const stageClass = {
+      "Phone Screen": "stage-phone",
+      "Technical":    "stage-technical",
+      "Onsite":       "stage-onsite",
+      "Offer":        "stage-offer",
+    };
+
+    function addCandidate() {
+      const name  = document.getElementById("name").value.trim();
+      const role  = document.getElementById("role").value.trim();
+      const stage = document.getElementById("stage").value;
+      const error = document.getElementById("error");
+
+      if (!name || !role) {
+        error.textContent = "Please fill in both Candidate Name and Role.";
+        return;
+      }
+      error.textContent = "";
+
+      candidates.push({ id: Date.now(), name, role, stage });
+      document.getElementById("name").value = "";
+      document.getElementById("role").value = "";
+      document.getElementById("stage").value = "Phone Screen";
+      render();
+    }
+
+    function removeCandidate(id) {
+      const idx = candidates.findIndex(c => c.id === id);
+      if (idx !== -1) candidates.splice(idx, 1);
+      render();
+    }
+
+    function render() {
+      const tbody = document.getElementById("tbody");
+      const empty = document.getElementById("empty");
+      const count = document.getElementById("count");
+
+      tbody.innerHTML = "";
+
+      if (candidates.length === 0) {
+        empty.style.display = "block";
+        count.textContent = "";
+        return;
+      }
+
+      empty.style.display = "none";
+      count.textContent = `${candidates.length} candidate${candidates.length !== 1 ? "s" : ""}`;
+
+      candidates.forEach((c, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="color:#9ca3af">${i + 1}</td>
+          <td><strong>${escape(c.name)}</strong></td>
+          <td>${escape(c.role)}</td>
+          <td><span class="stage-badge ${stageClass[c.stage]}">${c.stage}</span></td>
+          <td><button class="remove-btn" onclick="removeCandidate(${c.id})">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escape(str) {
+      return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener("keydown", e => {
+      if (e.key === "Enter" && (e.target.id === "name" || e.target.id === "role")) {
+        addCandidate();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
